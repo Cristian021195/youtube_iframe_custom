@@ -42,6 +42,29 @@
             justify-content: flex-end;
             pointer-events: auto;
         }
+        #center_toggle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            font-size: 28px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            color: #fff;
+            cursor: pointer;
+            pointer-events: auto;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s 1.5s;
+        }
+        #y2_container:hover #center_toggle {
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.3s, visibility 0s;
+        }
         .player-controls {
             display: flex;
             align-items: center;
@@ -116,6 +139,7 @@
                     <div id="y2_inner_container">
                     </div>
                     <div class="overlay">
+                        <button id="center_toggle">▶</button>
                         <div id="progress_container">
                             <div id="progress_bar"></div>
                         </div>
@@ -221,6 +245,16 @@
             }
         });
 
+        const centerToggle = document.getElementById('center_toggle');
+        centerToggle.addEventListener('click', () => {
+            const state = y2_player.getPlayerState();
+            if (state === YT.PlayerState.PLAYING) {
+                y2_player.pauseVideo();
+            } else {
+                y2_player.playVideo();
+            }
+        });
+
         const progressContainer = document.getElementById('progress_container');
         progressContainer.addEventListener('click', (e) => {
             const rect = progressContainer.getBoundingClientRect();
@@ -253,6 +287,8 @@
 
     function onPlayerStateChange(event) {
         updateProgress();
+        const btn = document.getElementById('center_toggle');
+        btn.textContent = event.data === YT.PlayerState.PLAYING ? '⏸' : '▶';
     }
 
     function onYouTubeIframeAPIReady() {
